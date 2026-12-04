@@ -1,0 +1,75 @@
+{%- comment -%}
+  FUJIYAMA promo banner — a slim clickable strip that sits above the hero.
+  Separate desktop / mobile artwork (the text is baked into the images), swapped
+  with <picture> at 749px. Defaults to the bundled Никулден artwork; both images
+  can be replaced from the theme editor. Optional "last day" hides the banner
+  automatically once the date has passed.
+{%- endcomment -%}
+
+{%- liquid
+  assign show = section.settings.enabled
+  if show and section.settings.last_day != blank
+    assign today = 'now' | date: '%Y%m%d' | plus: 0
+    assign last = section.settings.last_day | date: '%Y%m%d' | plus: 0
+    if today > last
+      assign show = false
+    endif
+  endif
+-%}
+
+{%- if show -%}
+<section class="f-section f-promo" aria-label="{{ section.settings.alt | escape }}">
+  <a class="f-promo-link" href="{{ section.settings.link | default: '/pages/menu' }}">
+    <picture>
+      {%- if section.settings.image_mobile != blank -%}
+        <source media="(max-width: 749px)" srcset="{{ section.settings.image_mobile | image_url: width: 1280 }}">
+      {%- else -%}
+        <source media="(max-width: 749px)" srcset="{{ 'fujiyama-promo-nikulden-mobile.webp' | asset_url }}">
+      {%- endif -%}
+      {%- if section.settings.image_desktop != blank -%}
+        <img class="f-promo-img" src="{{ section.settings.image_desktop | image_url: width: 2640 }}"
+          alt="{{ section.settings.alt | escape }}" loading="eager" fetchpriority="high">
+      {%- else -%}
+        <img class="f-promo-img" src="{{ 'fujiyama-promo-nikulden-desktop.webp' | asset_url }}"
+          alt="{{ section.settings.alt | escape }}" loading="eager" fetchpriority="high">
+      {%- endif -%}
+    </picture>
+  </a>
+</section>
+
+{% style %}
+  .f-promo { padding: 18px 24px 6px; }
+  .f-promo-link {
+    display: block;
+    max-width: 1320px;
+    margin: 0 auto;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(199, 161, 113, 0.28);
+    background: #1b1a19;
+    aspect-ratio: 2640 / 612;
+    transition: border-color .25s ease, transform .25s ease;
+  }
+  .f-promo-link:hover { border-color: rgba(199, 161, 113, 0.65); transform: translateY(-1px); }
+  .f-promo-img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 749px) {
+    .f-promo { padding: 10px 12px 2px; }
+    .f-promo-link { border-radius: 10px; aspect-ratio: 16 / 9; }
+  }
+{% endstyle %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Fujiyama промо банер",
+  "settings": [
+    { "type": "checkbox", "id": "enabled", "label": "Покажи банера", "default": true },
+    { "type": "image_picker", "id": "image_desktop", "label": "Изображение — десктоп (прибл. 4.3:1)" },
+    { "type": "image_picker", "id": "image_mobile", "label": "Изображение — мобилен (16:9)" },
+    { "type": "text", "id": "link", "label": "Линк при клик", "default": "/pages/menu" },
+    { "type": "text", "id": "alt", "label": "Alt текст", "default": "Нашите предложения за Никулден — морски дарове, печен лаврак, хрупкав паниран шаран" },
+    { "type": "text", "id": "last_day", "label": "Последен ден (ГГГГ-ММ-ДД)", "info": "След тази дата банерът се скрива автоматично. Оставете празно, за да се показва винаги." }
+  ],
+  "presets": [{ "name": "Fujiyama промо банер" }]
+}
+{% endschema %}
