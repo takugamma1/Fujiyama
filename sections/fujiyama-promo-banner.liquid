@@ -1,5 +1,6 @@
 {%- comment -%}
-  FUJIYAMA promo banner — a slim clickable strip that sits above the hero.
+  FUJIYAMA promo banner — a slim clickable strip that sits above the nav bar
+  (header group), by default on the homepage only.
   Separate desktop / mobile artwork (the text is baked into the images), swapped
   with <picture> at 749px. Defaults to the bundled Никулден artwork; both images
   can be replaced from the theme editor. Optional "last day" hides the banner
@@ -8,6 +9,9 @@
 
 {%- liquid
   assign show = section.settings.enabled
+  if section.settings.home_only and template.name != 'index'
+    assign show = false
+  endif
   if show and section.settings.last_day != blank
     assign today = 'now' | date: '%Y%m%d' | plus: 0
     assign last = section.settings.last_day | date: '%Y%m%d' | plus: 0
@@ -38,12 +42,12 @@
 </section>
 
 {% style %}
-  .f-promo { padding: 18px 24px 6px; }
+  .f-promo { padding: 12px 24px 10px; }
   .f-promo-link {
     display: block;
-    max-width: 1320px;
+    max-width: 860px;
     margin: 0 auto;
-    border-radius: 14px;
+    border-radius: 12px;
     overflow: hidden;
     border: 1px solid rgba(199, 161, 113, 0.28);
     background: #1b1a19;
@@ -53,8 +57,8 @@
   .f-promo-link:hover { border-color: rgba(199, 161, 113, 0.65); transform: translateY(-1px); }
   .f-promo-img { width: 100%; height: 100%; object-fit: cover; }
   @media (max-width: 749px) {
-    .f-promo { padding: 10px 12px 2px; }
-    .f-promo-link { border-radius: 10px; aspect-ratio: 16 / 9; }
+    .f-promo { padding: 8px 12px 6px; }
+    .f-promo-link { max-width: 290px; border-radius: 10px; aspect-ratio: 16 / 9; }
   }
 {% endstyle %}
 {%- endif -%}
@@ -64,6 +68,7 @@
   "name": "Fujiyama промо банер",
   "settings": [
     { "type": "checkbox", "id": "enabled", "label": "Покажи банера", "default": true },
+    { "type": "checkbox", "id": "home_only", "label": "Само на началната страница", "default": true },
     { "type": "image_picker", "id": "image_desktop", "label": "Изображение — десктоп (прибл. 4.3:1)" },
     { "type": "image_picker", "id": "image_mobile", "label": "Изображение — мобилен (16:9)" },
     { "type": "text", "id": "link", "label": "Линк при клик", "default": "/pages/menu" },

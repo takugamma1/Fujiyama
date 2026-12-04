@@ -9,15 +9,6 @@
  */
 {
   "sections": {
-    "fujiyama_promo": {
-      "type": "fujiyama-promo-banner",
-      "settings": {
-        "enabled": true,
-        "link": "/pages/menu",
-        "alt": "Нашите предложения за Никулден — морски дарове, печен лаврак, хрупкав паниран шаран",
-        "last_day": "2026-12-06"
-      }
-    },
     "fujiyama_hero": {
       "type": "fujiyama-hero",
       "settings": {
@@ -112,7 +103,6 @@
     }
   },
   "order": [
-    "fujiyama_promo",
     "fujiyama_hero",
     "fujiyama_main",
     "fujiyama_reservation",
