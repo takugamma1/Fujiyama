@@ -1,10 +1,8 @@
 {%- comment -%}
-  FUJIYAMA promo banner — a slim clickable strip that sits above the nav bar
-  (header group), by default on the homepage only.
-  Separate desktop / mobile artwork (the text is baked into the images), swapped
-  with <picture> at 749px. Defaults to the bundled Никулден artwork; both images
-  can be replaced from the theme editor. Optional "last day" hides the banner
-  automatically once the date has passed.
+  FUJIYAMA promo bar — a slim full-width announcement strip above the nav bar
+  (header group), by default on the homepage only. All copy is live text in the
+  site's own type (gold label, serif title, spaced caps), with a photo fading
+  in from the right edge. Optional "last day" hides it automatically.
 {%- endcomment -%}
 
 {%- liquid
@@ -22,59 +20,152 @@
 -%}
 
 {%- if show -%}
-<section class="f-section f-promo" aria-label="{{ section.settings.alt | escape }}">
-  <a class="f-promo-link" href="{{ section.settings.link | default: '/pages/menu' }}">
-    <picture>
-      {%- if section.settings.image_mobile != blank -%}
-        <source media="(max-width: 749px)" srcset="{{ section.settings.image_mobile | image_url: width: 1280 }}">
-      {%- else -%}
-        <source media="(max-width: 749px)" srcset="{{ 'fujiyama-promo-nikulden-mobile.webp' | asset_url }}">
-      {%- endif -%}
-      {%- if section.settings.image_desktop != blank -%}
-        <img class="f-promo-img" src="{{ section.settings.image_desktop | image_url: width: 2640 }}"
-          alt="{{ section.settings.alt | escape }}" loading="eager" fetchpriority="high">
-      {%- else -%}
-        <img class="f-promo-img" src="{{ 'fujiyama-promo-nikulden-desktop.webp' | asset_url }}"
-          alt="{{ section.settings.alt | escape }}" loading="eager" fetchpriority="high">
-      {%- endif -%}
-    </picture>
+<section class="f-section f-promo">
+  <a class="f-promo-bar" href="{{ section.settings.link | default: '/pages/menu' }}">
+    {%- if section.settings.image != blank -%}
+      <img class="f-promo-art" src="{{ section.settings.image | image_url: width: 1100 }}" alt="" loading="eager" aria-hidden="true">
+    {%- else -%}
+      <img class="f-promo-art" src="{{ 'fujiyama-promo-nikulden-fish.webp' | asset_url }}" alt="" width="1100" height="668" loading="eager" aria-hidden="true">
+    {%- endif -%}
+    <span class="f-promo-inner">
+      <span class="f-promo-head">
+        <span class="f-promo-label"><span class="f-promo-num">{{ section.settings.date_tag | escape }}</span>{{ section.settings.label | escape }}</span>
+        <span class="f-promo-title">{{ section.settings.title | escape }}</span>
+      </span>
+      <span class="f-promo-rule" aria-hidden="true"></span>
+      <span class="f-promo-items">{{ section.settings.items | escape }}</span>
+      <span class="f-promo-btn">{{ section.settings.button | escape }}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </span>
   </a>
 </section>
 
 {% style %}
-  .f-promo { padding: 12px 24px 10px; }
-  .f-promo-link {
+  .f-promo.f-section { background: #191817; border-bottom: 1px solid rgba(199, 161, 113, 0.22); }
+  .f-promo-bar {
+    position: relative;
     display: block;
-    max-width: 860px;
-    margin: 0 auto;
-    border-radius: 12px;
     overflow: hidden;
-    border: 1px solid rgba(199, 161, 113, 0.28);
-    background: #1b1a19;
-    aspect-ratio: 2640 / 612;
-    transition: border-color .25s ease, transform .25s ease;
   }
-  .f-promo-link:hover { border-color: rgba(199, 161, 113, 0.65); transform: translateY(-1px); }
-  .f-promo-img { width: 100%; height: 100%; object-fit: cover; }
+  .f-promo-art {
+    position: absolute;
+    top: 0; right: 0;
+    width: min(30vw, 400px);
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 46%;
+    opacity: 0.9;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 55%);
+            mask-image: linear-gradient(to right, transparent 0, #000 55%);
+    transition: opacity .3s ease, transform .6s ease;
+  }
+  .f-promo-bar:hover .f-promo-art { opacity: 1; transform: scale(1.03); }
+  .f-promo-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 14px 40px;
+    min-height: 76px;
+  }
+  .f-promo-head { display: flex; flex-direction: column; gap: 3px; flex: none; }
+  .f-promo-label {
+    font-family: var(--f-sans);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--f-cream-dim);
+    white-space: nowrap;
+  }
+  .f-promo-num { color: var(--f-gold); margin-right: 0.8em; }
+  .f-promo-title {
+    font-family: var(--f-serif);
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--f-cream);
+    white-space: nowrap;
+  }
+  .f-promo-rule { flex: none; width: 1px; height: 40px; background: rgba(199, 161, 113, 0.35); }
+  .f-promo-items {
+    font-family: var(--f-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    line-height: 1.7;
+    text-transform: uppercase;
+    color: var(--f-gold);
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .f-promo-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: min(19vw, 250px);
+    padding: 11px 22px;
+    border: 1px solid var(--f-gold);
+    border-radius: 999px;
+    font-family: var(--f-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--f-gold);
+    white-space: nowrap;
+    background: rgba(25, 24, 23, 0.55);
+    transition: background .25s ease, color .25s ease;
+  }
+  .f-promo-bar:hover .f-promo-btn { background: var(--f-gold); color: #191817; }
+
+  @media (max-width: 1099px) {
+    .f-promo-rule { display: none; }
+    .f-promo-inner { gap: 20px; padding: 12px 24px; }
+    .f-promo-title { font-size: 26px; }
+    .f-promo-btn { margin-right: min(22vw, 200px); }
+  }
   @media (max-width: 749px) {
-    .f-promo { padding: 8px 12px 6px; }
-    .f-promo-link { max-width: 290px; border-radius: 10px; aspect-ratio: 16 / 9; }
+    .f-promo-art { width: 46vw; opacity: 0.55; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 80%); mask-image: linear-gradient(to right, transparent 0, #000 80%); }
+    .f-promo-inner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "head btn" "items btn";
+      align-items: center;
+      column-gap: 14px;
+      row-gap: 5px;
+      padding: 11px 16px 12px;
+      min-height: 0;
+    }
+    .f-promo-head { grid-area: head; gap: 2px; }
+    .f-promo-label { font-size: 9px; letter-spacing: 0.24em; }
+    .f-promo-title { font-size: 23px; }
+    .f-promo-items { grid-area: items; font-size: 9px; letter-spacing: 0.14em; line-height: 1.55; }
+    .f-promo-btn { grid-area: btn; margin-right: 0; padding: 10px 14px; font-size: 10px; letter-spacing: 0.16em; gap: 7px; background: rgba(25, 24, 23, 0.78); }
   }
 {% endstyle %}
 {%- endif -%}
 
 {% schema %}
 {
-  "name": "Fujiyama промо банер",
+  "name": "Fujiyama промо лента",
   "settings": [
-    { "type": "checkbox", "id": "enabled", "label": "Покажи банера", "default": true },
+    { "type": "checkbox", "id": "enabled", "label": "Покажи лентата", "default": true },
     { "type": "checkbox", "id": "home_only", "label": "Само на началната страница", "default": true },
-    { "type": "image_picker", "id": "image_desktop", "label": "Изображение — десктоп (прибл. 4.3:1)" },
-    { "type": "image_picker", "id": "image_mobile", "label": "Изображение — мобилен (16:9)" },
+    { "type": "text", "id": "date_tag", "label": "Дата (в златно)", "default": "[06.12]" },
+    { "type": "text", "id": "label", "label": "Надзаглавие", "default": "Нашите предложения за" },
+    { "type": "text", "id": "title", "label": "Заглавие", "default": "Никулден" },
+    { "type": "text", "id": "items", "label": "Ястия", "default": "Морски дарове · Печен лаврак · Хрупкав паниран шаран" },
+    { "type": "text", "id": "button", "label": "Текст на бутона", "default": "Поръчай" },
     { "type": "text", "id": "link", "label": "Линк при клик", "default": "/pages/menu" },
-    { "type": "text", "id": "alt", "label": "Alt текст", "default": "Нашите предложения за Никулден — морски дарове, печен лаврак, хрупкав паниран шаран" },
-    { "type": "text", "id": "last_day", "label": "Последен ден (ГГГГ-ММ-ДД)", "info": "След тази дата банерът се скрива автоматично. Оставете празно, за да се показва винаги." }
+    { "type": "image_picker", "id": "image", "label": "Снимка вдясно" },
+    { "type": "text", "id": "last_day", "label": "Последен ден (ГГГГ-ММ-ДД)", "info": "След тази дата лентата се скрива автоматично. Оставете празно, за да се показва винаги." }
   ],
-  "presets": [{ "name": "Fujiyama промо банер" }]
+  "presets": [{ "name": "Fujiyama промо лента" }]
 }
 {% endschema %}
