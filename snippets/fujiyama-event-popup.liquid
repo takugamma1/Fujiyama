@@ -1,0 +1,207 @@
+{%- comment -%}
+  FUJIYAMA event pop-up — "Суши на корем", неделя 13.12.26.
+  Opens once per browser session after the page loader has finished, on every
+  page. The picture and the gold button both dial the restaurant (tel: link).
+  Switches itself off after `pop_until` (the end of the event), so it never
+  has to be removed by hand. To reuse it for another event: swap the image
+  asset, the texts below, `pop_until` and `pop_key`.
+{%- endcomment -%}
+{%- liquid
+  assign pop_phone = '0896 80 69 38'
+  assign pop_tel = '+359896806938'
+  assign pop_until = '2026-12-13T22:00:00+02:00'
+  assign pop_key = 'fuji-pop-sushi-na-korem-2026-12-13'
+  assign pop_alt = 'Правим го пак! Суши на корем — яж колкото пожелаеш. Блок маса с разнообразно суши, 19,90 € на човек. Неделя, 13.12.26, 19:30 – 22:00. Пазарджик, бул. Георги Бенковски 120.'
+-%}
+{%- unless request.design_mode -%}
+<div
+  class="f-pop"
+  id="f-pop"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Суши на корем — неделя, 13.12.26"
+  data-until="{{ pop_until }}"
+  data-key="{{ pop_key }}"
+  hidden
+>
+  <div class="f-pop-backdrop" data-pop-close></div>
+  <div class="f-pop-card">
+    <button type="button" class="f-pop-x" data-pop-close aria-label="Затвори">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <a class="f-pop-img" href="tel:{{ pop_tel }}" data-pop-call aria-label="Обади се за резервация: {{ pop_phone }}">
+      <img
+        data-src="{{ 'fujiyama-popup-sushi-na-korem.webp' | asset_url }}"
+        alt="{{ pop_alt | escape }}"
+        width="1200"
+        height="1368"
+      >
+    </a>
+    <a class="f-pop-cta" href="tel:{{ pop_tel }}" data-pop-call>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6.6 3h3l1.5 4.2-2 1.5a12.5 12.5 0 0 0 6.2 6.2l1.5-2L21 14.4v3A2.6 2.6 0 0 1 18.4 20 15.4 15.4 0 0 1 4 5.6 2.6 2.6 0 0 1 6.6 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <span class="f-pop-cta-label">Резервации</span>
+      <span class="f-pop-cta-num">{{ pop_phone }}</span>
+    </a>
+    <p class="f-pop-note">Натисни, за да се обадиш и да запазиш маса</p>
+  </div>
+</div>
+
+{% style %}
+  .f-pop {
+    position: fixed; inset: 0; z-index: 1500;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    opacity: 0; transition: opacity .35s ease;
+  }
+  .f-pop[hidden] { display: none; }
+  .f-pop.is-open { opacity: 1; }
+  .f-pop-backdrop { position: absolute; inset: 0; background: rgba(7, 7, 7, .78); }
+  .f-pop-card {
+    position: relative;
+    /* never taller than the screen: the width is also capped by the height */
+    width: min(100%, 440px, calc((100vh - 150px) / 1.14));
+    width: min(100%, 440px, calc((100dvh - 150px) / 1.14));
+    min-width: 240px;
+    background: #1d1b1c;
+    border: 1px solid rgba(199, 161, 113, .38);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+    transform: translateY(14px) scale(.985);
+    transition: transform .4s cubic-bezier(.2, .7, .2, 1);
+  }
+  .f-pop.is-open .f-pop-card { transform: none; }
+  .f-pop-img { display: block; line-height: 0; }
+  .f-pop-img img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 1368; }
+  .f-pop-x {
+    position: absolute; top: 10px; right: 10px; z-index: 2;
+    width: 40px; height: 40px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    border: 1px solid rgba(232, 225, 210, .45);
+    background: rgba(29, 27, 28, .82);
+    color: #e8e1d2;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .f-pop-x:hover { background: #1d1b1c; border-color: #e8e1d2; }
+  .f-pop-cta {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-sizing: border-box;
+    margin: 2px 18px 0;
+    min-height: 54px; padding: 10px 16px;
+    border-radius: 999px;
+    background: #c7a171;
+    color: #1c1814;
+    font-family: 'Inter', sans-serif;
+    text-decoration: none;
+    transition: background .2s ease, transform .1s ease;
+  }
+  .f-pop-cta:hover { background: #d4b285; color: #1c1814; }
+  .f-pop-cta:active { transform: translateY(1px); }
+  .f-pop-cta-label { font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+  .f-pop-cta-num { font-size: 17px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+  .f-pop-note {
+    margin: 9px 18px 15px;
+    text-align: center;
+    font-family: 'Inter', sans-serif;
+    font-size: 11.5px; line-height: 1.35; letter-spacing: .04em;
+    color: #a89d8a;
+  }
+  .f-pop-x:focus-visible, .f-pop-cta:focus-visible, .f-pop-img:focus-visible { outline: 2px solid #e8e1d2; outline-offset: 2px; }
+  .f-pop-cta-label { white-space: nowrap; }
+  .f-pop-cta svg { flex: none; }
+  @media (max-width: 480px) {
+    .f-pop-cta { margin-left: 12px; margin-right: 12px; padding: 10px 12px; gap: 8px; }
+    .f-pop-cta-label { font-size: 11px; letter-spacing: .1em; }
+    .f-pop-cta-num { font-size: 16px; letter-spacing: .02em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .f-pop, .f-pop-card { transition: none; }
+    .f-pop-card { transform: none; }
+  }
+{% endstyle %}
+
+<script>
+(function () {
+  var pop = document.getElementById('f-pop');
+  if (!pop) return;
+
+  // the event is over → never show again (checked in the browser: pages are cached)
+  var until = Date.parse(pop.getAttribute('data-until'));
+  if (until && Date.now() > until) return;
+
+  // once per browser session
+  var key = pop.getAttribute('data-key');
+  function seen() { try { return sessionStorage.getItem(key) === '1'; } catch (_) { return false; } }
+  function markSeen() { try { sessionStorage.setItem(key, '1'); } catch (_) {} }
+  if (seen()) return;
+
+  // the cart drawer opens itself on /?cart=open — do not stack on top of it
+  if (/[?&]cart=open/.test(location.search)) return;
+
+  var img = pop.querySelector('img[data-src]');
+  var closeBtn = pop.querySelector('.f-pop-x');
+  var lastFocus = null, prevOverflow = '', isOpen = false;
+  var imgReady = false, timeReady = false;
+
+  function open() {
+    if (isOpen || seen()) return;
+    isOpen = true;
+    markSeen();
+    lastFocus = document.activeElement;
+    prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    pop.hidden = false;
+    // a timer, not requestAnimationFrame: rAF is paused in background tabs
+    setTimeout(function () { pop.classList.add('is-open'); }, 30);
+    try { closeBtn.focus({ preventScroll: true }); } catch (_) {}
+  }
+
+  function close() {
+    if (!isOpen) return;
+    isOpen = false;
+    pop.classList.remove('is-open');
+    document.documentElement.style.overflow = prevOverflow;
+    setTimeout(function () { pop.hidden = true; }, 360);
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (_) {} }
+  }
+
+  function maybeOpen() { if (imgReady && timeReady) open(); }
+
+  // load the picture only when the pop-up is really going to be shown
+  function loadImage() {
+    if (!img || img.getAttribute('src')) return;
+    img.addEventListener('load', function () { imgReady = true; maybeOpen(); }, { once: true });
+    img.addEventListener('error', function () { imgReady = false; }, { once: true }); // no picture → no pop-up
+    img.src = img.getAttribute('data-src');
+  }
+
+  // wait for the page loader (0→100 counter) to get out of the way first
+  function afterLoader() {
+    loadImage();
+    setTimeout(function () { timeReady = true; maybeOpen(); }, 1300);
+  }
+  if (document.readyState === 'complete') afterLoader();
+  else {
+    window.addEventListener('load', afterLoader, { once: true });
+    setTimeout(afterLoader, 2600); // same cap as the page loader
+  }
+
+  pop.addEventListener('click', function (e) {
+    if (e.target.closest('[data-pop-close]')) { close(); return; }
+    if (e.target.closest('[data-pop-call]')) { setTimeout(close, 400); } // let the tel: link fire first
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!isOpen) return;
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Tab') { // keep focus inside the dialog
+      var f = pop.querySelectorAll('button, a[href]');
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+})();
+</script>
+{%- endunless -%}
