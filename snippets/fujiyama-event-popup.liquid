@@ -59,8 +59,8 @@
   .f-pop-card {
     position: relative;
     /* never taller than the screen: the width is also capped by the height */
-    width: min(100%, 440px, calc((100vh - 150px) / 1.14));
-    width: min(100%, 440px, calc((100dvh - 150px) / 1.14));
+    width: min(100%, 640px, calc((100vh - 136px) / 1.14));
+    width: min(100%, 640px, calc((100dvh - 136px) / 1.14));
     min-width: 240px;
     background: #1d1b1c;
     border: 1px solid rgba(199, 161, 113, .38);
@@ -115,6 +115,15 @@
     .f-pop-cta { margin-left: 12px; margin-right: 12px; padding: 10px 12px; gap: 8px; }
     .f-pop-cta-label { font-size: 11px; letter-spacing: .1em; }
     .f-pop-cta-num { font-size: 16px; letter-spacing: .02em; }
+  }
+  /* desktop: larger card → scale the button and the note with it */
+  @media (min-width: 750px) {
+    .f-pop-x { width: 44px; height: 44px; top: 14px; right: 14px; }
+    .f-pop-cta { margin: 4px 26px 0; min-height: 62px; gap: 12px; }
+    .f-pop-cta svg { width: 21px; height: 21px; }
+    .f-pop-cta-label { font-size: 14px; }
+    .f-pop-cta-num { font-size: 21px; }
+    .f-pop-note { margin: 11px 26px 18px; font-size: 13px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .f-pop, .f-pop-card { transition: none; }
